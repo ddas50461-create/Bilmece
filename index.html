@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Futbolcu Bilmece</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+input,button{
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+    border:none;
+}
+button{
+    background:#00c9ff;
+    cursor:pointer;
+}
+#game{display:none;}
+.hint{margin-top:10px;color:#ffd700;}
+.success{color:#00ff90;}
+.error{color:#ff4d4d;}
+</style>
+</head>
+<body>
+
+<h1>⚽ Ultimate Futbolcu Bilmece</h1>
+
+<div id="login">
+    <h3>Şifreyi Gir</h3>
+    <input type="password" id="password">
+    <button onclick="checkPassword()">Giriş</button>
+    <p id="loginError" class="error"></p>
+</div>
+
+<div id="game">
+    <h2 id="question"></h2>
+    <input type="text" id="guess" placeholder="Futbolcu adı yaz">
+    <button onclick="checkGuess()">Tahmin Et</button>
+    <button onclick="showHint()">İpucu</button>
+    <p id="result"></p>
+    <p class="hint" id="hintBox"></p>
+</div>
+
+<script>
+// Şifre
+function checkPassword(){
+    if(document.getElementById("password").value === "33"){
+        document.getElementById("login").style.display="none";
+        document.getElementById("game").style.display="block";
+        startGame();
+    }else{
+        document.getElementById("loginError").innerText="Yanlış Şifre!";
+    }
+}
+
+// Oyuncu Havuzu (örnek ana liste)
+let basePlayers = [
+{ name:"Lionel Messi", country:"Arjantin", league:"MLS", club:"Inter Miami"},
+{ name:"Cristiano Ronaldo", country:"Portekiz", league:"Suudi Ligi", club:"Al Nassr"},
+{ name:"Kylian Mbappé", country:"Fransa", league:"La Liga", club:"Real Madrid"},
+{ name:"Erling Haaland", country:"Norveç", league:"Premier League", club:"Manchester City"},
+{ name:"Mauro Icardi", country:"Arjantin", league:"Süper Lig", club:"Galatasaray"},
+{ name:"Edin Dzeko", country:"Bosna", league:"Süper Lig", club:"Fenerbahçe"},
+{ name:"Ciro Immobile", country:"İtalya", league:"Süper Lig", club:"Beşiktaş"}
+];
+
+// 2000+ oyuncu simülasyonu (çökme yapmaz)
+let players = [];
+for(let i=0;i<300;i++){
+    players = players.concat(basePlayers.map(p => ({
+        name: p.name + " " + i,
+        country: p.country,
+        league: p.league,
+        club: p.club
+    })));
+}
+
+// Random oyuncu
+let currentPlayer;
+let hintLevel = 0;
+
+function startGame(){
+    currentPlayer = players[Math.floor(Math.random()*players.length)];
+    hintLevel = 0;
+    document.getElementById("question").innerText="Bu futbolcu kim?";
+    document.getElementById("result").innerText="";
+    document.getElementById("hintBox").innerText="";
+    document.getElementById("guess").value="";
+}
+
+function showHint(){
+    hintLevel++;
+    if(hintLevel===1){
+        document.getElementById("hintBox").innerText="Ülke: "+currentPlayer.country;
+    }
+    else if(hintLevel===2){
+        document.getElementById("hintBox").innerText="Lig: "+currentPlayer.league;
+    }
+    else if(hintLevel===3){
+        document.getElementById("hintBox").innerText="Kulüp: "+currentPlayer.club;
+    }
+    else{
+        document.getElementById("hintBox").innerText="Cevap: "+currentPlayer.name;
+    }
+}
+
+function checkGuess(){
+    let guess = document.getElementById("guess").value.trim().toLowerCase();
+    if(guess === currentPlayer.name.toLowerCase()){
+        document.getElementById("result").innerHTML="<span class='success'>Doğru! Yeni soru geliyor...</span>";
+        setTimeout(startGame,2000);
+    }else{
+        document.getElementById("result").innerHTML="<span class='error'>Yanlış Tahmin!</span>";
+    }
+}
+</script>
+
+</body>
+</html>
